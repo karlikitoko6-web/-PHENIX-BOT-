@@ -16,10 +16,9 @@
     "enable": false,
     "ignoreCommand": []
   },
-  "adminBot": [
-    "",
-    ""
-  ],
+"adminBot": [
+  "61571984654710"
+],
   "whiteListMode": {
     "enable": false,
     "whiteListIds": [],
