@@ -15,7 +15,8 @@ const path = defaultRequire("path");
 const readline = defaultRequire("readline");
 const fs = defaultRequire("fs-extra");
 const toptp = defaultRequire("totp-generator");
-const login = require("@dongdev/fca-unofficial");
+const _loginModule = require("@dongdev/fca-unofficial");
+const login = _loginModule.login || _loginModule.default || _loginModule;
 
 //const login = require(`${process.cwd()}/fb-chat-api`);
 const qr = new (defaultRequire("qrcode-reader"));
