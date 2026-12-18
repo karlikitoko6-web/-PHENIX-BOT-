@@ -9,7 +9,7 @@
         },
         "dependencies": {
                 "@distube/ytdl-core": "^4.13.3",
-                "@dongdev/fca-unofficial": "latest",
+                "@dongdev/fca-unofficial": "npm:fca-unofficial@github:ntkhang03/fca-unofficial",
                 "@google/genai": "^1.50.1",
                 "@google/generative-ai": "^0.24.1",
                 "@zorner/discord-image-generation": "^1.0.3",
