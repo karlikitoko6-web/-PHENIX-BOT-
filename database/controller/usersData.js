@@ -35,7 +35,6 @@ module.exports = async function (databaseType, userModel, api, fakeGraphql) {
 
 	switch (databaseType) {
 		case "mongodb": {
-			// delete keys '_id' and '__v' in all users
 			Users = (await userModel.find({}).lean()).map(user => _.omit(user, ["_id", "__v"]));
 			break;
 		}
@@ -67,7 +66,6 @@ module.exports = async function (databaseType, userModel, api, fakeGraphql) {
 					});
 				}
 			}
-
 
 			switch (mode) {
 				case "create": {
@@ -218,6 +216,17 @@ module.exports = async function (databaseType, userModel, api, fakeGraphql) {
 		}
 	}
 
+	// Récupère les infos Facebook sans jamais planter
+	async function fetchUserInfoSafe(userID) {
+		try {
+			const result = await api.getUserInfo(userID);
+			return (result && result[userID]) || {};
+		}
+		catch (err) {
+			return {};
+		}
+	}
+
 	async function create_(userID, userInfo) {
 		const findInCreatingData = creatingUserData.find(u => u.userID == userID);
 		if (findInCreatingData)
@@ -237,12 +246,12 @@ module.exports = async function (databaseType, userModel, api, fakeGraphql) {
 						message: `The first argument (userID) must be a number, not ${typeof userID}`
 					});
 				}
-				userInfo = userInfo || (await api.getUserInfo(userID))[userID];
+				userInfo = userInfo || (await fetchUserInfoSafe(userID));
 				let userData = {
 					userID,
-					name: userInfo.name,
-					gender: userInfo.gender,
-					vanity: userInfo.vanity,
+					name: userInfo.name || "Utilisateur Facebook",
+					gender: userInfo.gender || 0,
+					vanity: userInfo.vanity || "",
 					exp: 0,
 					money: 0,
 					banned: {},
@@ -274,7 +283,6 @@ module.exports = async function (databaseType, userModel, api, fakeGraphql) {
 		});
 	}
 
-
 	async function refreshInfo(userID, updateInfoUser) {
 		return new Promise(async function (resolve, reject) {
 			taskQueue.push(async function () {
@@ -286,12 +294,12 @@ module.exports = async function (databaseType, userModel, api, fakeGraphql) {
 						});
 					}
 					const infoUser = await get_(userID);
-					updateInfoUser = updateInfoUser || (await api.getUserInfo(userID))[userID];
+					updateInfoUser = updateInfoUser || (await fetchUserInfoSafe(userID));
 
 					const newData = {
-						name: updateInfoUser.name,
-						vanity: updateInfoUser.vanity,
-						gender: updateInfoUser.gender
+						name: updateInfoUser.name || infoUser.name,
+						vanity: updateInfoUser.vanity || infoUser.vanity,
+						gender: updateInfoUser.gender || infoUser.gender
 					};
 					let userData = {
 						...infoUser,
